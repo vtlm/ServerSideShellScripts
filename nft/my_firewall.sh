@@ -80,3 +80,6 @@ ${nft} add rule nat postrouting masquerade
 
 #MQTT
 ${nft} add rule filter input tcp dport {1883, 8123} tcp flags 0xff accept
+
+#ssh
+${nft} add rule filter input tcp dport {6522} tcp flags 0xff accept

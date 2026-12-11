@@ -1,6 +1,5 @@
 #!/bin/bash
 
-
 sysctl net.ipv4.ip_forward=1
 
 cnt=0
@@ -8,11 +7,6 @@ modem_reconnect_cnt=0
 ip_addr_changes_cnt=0
 prev_ip4=""
 
-
-#./set_iptables eth0 wwan0
-#./set_forward_hass
-
-. ./functions.sh
 
 . ./functions.sh
 
@@ -46,21 +40,21 @@ check_usb_cdc(){
 
 
 restart_wwan0() {
-    ip link set wwan0 down
-    ip a flush dev wwan0
-    ip link set wwan0 up
-    ip a add $bearer_ip4 dev wwan0
-    ip r add default dev wwan0 metric 20
+    ip link set $WWAN down
+    ip a flush dev $WWAN
+    ip link set $WWAN up
+    ip a add $bearer_ip4 dev $WWAN
+    ip r add default dev $WWAN metric 20
 
 #    if [ "$prev_ip4" != "" ]; then
-#      iptables -t nat -D POSTROUTING -o eth0 -p tcp --dport 8123 -d 192.168.0.11 -j SNAT --to-source $prev_ip4
+#      iptables -t nat -D POSTROUTING -o $ETH0 -p tcp --dport 8123 -d 192.168.0.11 -j SNAT --to-source $prev_ip4
 #    fi
 #
-#    iptables -t nat -A POSTROUTING -o eth0 -p tcp --dport 8123 -d 192.168.0.11 -j SNAT --to-source $bearer_ip4
+#    iptables -t nat -A POSTROUTING -o $ETH0 -p tcp --dport 8123 -d 192.168.0.11 -j SNAT --to-source $bearer_ip4
 
     prev_ip4=$bearer_ip4
     # ((prev_ip4=bearer_ip4))
-    ./nft/my_firewall.sh wwan0 eth0
+    ./nft/my_firewall.sh $WWAN $ETH0
 
     set_ports_forward $bearer_ip4
 
@@ -93,7 +87,7 @@ do
 
         else
 
-            wwan_ip4=$(ip a |grep wwan0 |grep -E -o "([0-9]{1,3}[\.]){3}[0-9]{1,3}/[0-9]{1,2}")
+            wwan_ip4=$(ip a |grep $WWAN |grep -E -o "([0-9]{1,3}[\.]){3}[0-9]{1,3}/[0-9]{1,2}")
             echo "wwan IPv4:" $wwan_ip4
 
             if [ "$bearer_ip4" != "$wwan_ip4" ]; then
@@ -103,7 +97,6 @@ do
             else
                 echo "Bearer & wwan have same ip4:" $bearer_ip4
             fi
-
 
         fi
 
