@@ -36,6 +36,8 @@ check_usb_cdc(){
         usb_cdc_presents=0
     fi
 
+    printf "usb_cdc_presents %d\n" $((usb_cdc_presents))
+
 }
 
 
@@ -72,10 +74,8 @@ do
 
     check_usb_cdc
 
-    printf "usb_cdc_presents %d\n" $((usb_cdc_presents))
-
     if [[ $((usb_cdc_presents)) = 1 ]]; then
-        printf "\ncdc=1"
+        printf "\nusb_cdc_presents=1\n"
 
         # bearer_ip4=$(mmcli -m $mn -b $bearer_number |grep "address" |grep -E -o "([0-9]{1,3}[\.]){3}[0-9]{1,3}")
         bearer_ip4=$( mbimcli -d /dev/cdc-wdm0 -p --query-ip-configuration= |grep "IP" |grep -E -o "([0-9]{1,3}[\.]){3}[0-9]{1,3}/[0-9]{1,2}")
